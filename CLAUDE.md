@@ -21,8 +21,12 @@ There is no test runner or test suite configured.
 ## Architecture
 
 - Plain JavaScript/JSX (no TypeScript), ES modules. Entry: `index.html` → `src/main.jsx` → `src/App.jsx`.
-- The entire app lives in a single `App` component in `src/App.jsx`: transaction list, add-transaction form, type/category filters, and income/expense/balance summary. All state is local `useState`; there is no persistence, routing, or backend. Transactions are seeded with hardcoded sample data and lost on reload.
-- Transaction shape: `{ id, description, amount, type: "income" | "expense", category, date: "YYYY-MM-DD" }`. Categories are a hardcoded array inside `App`.
-- Known pitfall: `amount` is stored as a **string** (both in seed data and from the form input), so the `reduce` totals concatenate strings instead of summing numbers.
-- Styling is plain CSS: `src/index.css` (global) and `src/App.css` (component).
+- `App` (`src/App.jsx`) owns the `transactions` state and passes it down to its child components, all in `src/`:
+  - `Summary.jsx`: takes `transactions`; computes and shows the income, expense, and balance totals.
+  - `TransactionForm.jsx`: owns the form field state; builds the new transaction and passes it to `onAdd`.
+  - `TransactionList.jsx`: takes `transactions`; owns the type/category filter state and renders the table.
+- All state is local `useState`; there is no persistence, routing, or backend. Transactions are seeded with hardcoded sample data in `App` and lost on reload.
+- Transaction shape: `{ id, description, amount, type: "income" | "expense", category, date: "YYYY-MM-DD" }`. Categories are a hardcoded array in `src/categories.js`, shared by the form and the list.
+- `amount` must be a **number**: `Summary` adds amounts with `reduce`, so a string would concatenate. `TransactionForm` converts the input value with `Number()` on submit.
+- Styling is plain CSS: `src/index.css` (global) and `src/App.css` (all components; `.income-amount` and `.expense-amount` are shared by `Summary` and `TransactionList`).
 - ESLint: `no-unused-vars` ignores identifiers starting with an uppercase letter or `_`; react-hooks and react-refresh (Vite) rules are enabled.
